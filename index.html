@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التفاوت في توزيع الموارد المائية على سطح الأرض | الأستاذ رياض سليمي</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--navy:#123047;--blue:#1686bd;--pale:#edf6fa;--ink:#173044;--muted:#617989;--green:#16865b;--amber:#d49a26;--red:#c74b4b}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+header{background:linear-gradient(120deg,#0d2d42,#176b91);color:white;padding:22px 5vw 18px}
+.teacher{font-size:15px;opacity:.9;border-bottom:1px solid #ffffff55;padding-bottom:8px}
+h1{font-size:clamp(23px,4vw,34px);margin:12px 0 4px}header p{margin:0;color:#e2f3fb}
+.wrap{max-width:1440px;margin:auto;padding:18px}
+.intro{background:white;border:1px solid #d9e6ec;border-radius:15px;padding:15px 18px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.kpi{background:var(--pale);border-radius:12px;padding:10px;text-align:center}.kpi b{display:block;font-size:23px;color:#12658e}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:16px;align-items:start}
+.mapbox,.panel,.method,.sources{background:white;border:1px solid #d9e6ec;border-radius:15px;overflow:hidden}
+.maphead{padding:12px 16px;background:#f8fbfc;border-bottom:1px solid #e2ebef;font-weight:bold}
+#map{height:590px;width:100%;background:#dcecf2}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:12px 15px;font-size:13px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:5px}
+.panel{padding:17px;position:sticky;top:10px;min-height:400px}
+.panel h2{margin:0 0 6px;font-size:21px;color:#124663}
+.tag{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:bold;background:#e9f3f7}
+.big{font-size:27px;font-weight:bold;color:#12658e;margin:10px 0 0}
+.unit{font-size:13px;color:var(--muted)}
+.stage{margin-top:15px;padding:13px;background:#f5f9fb;border-radius:11px;min-height:118px}
+.stage h3{margin:0 0 6px;font-size:16px;color:#15516f}
+.controls{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 15px;font:inherit;cursor:pointer;background:#12658e;color:white}
+button.secondary{background:#e6eff3;color:#16465d}button:disabled{opacity:.4;cursor:not-allowed}
+.progress{height:5px;background:#e2ebef;border-radius:8px;margin-top:12px;overflow:hidden}.bar{height:100%;width:0;background:#1a91c5;transition:width .25s}
+.method,.sources{padding:17px;margin-top:16px}.method h2,.sources h2{margin:0 0 8px;color:#124663}
+.method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.mini{background:#f4f8fa;border-radius:10px;padding:11px}
+a{color:#0876a8}small{color:var(--muted)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.panel{position:static}.kpis{grid-template-columns:1fr}.method-grid{grid-template-columns:1fr}#map{height:440px}}
+</style>
+</head>
+<body>
+<header><div class="teacher">إعداد الأستاذ رياض سليمي</div><h1>التفاوت في توزيع الموارد المائية على سطح الأرض</h1><p>خريطة تفاعلية تعليمية في الجغرافيا الطبيعية</p></header>
+<main class="wrap">
+<section class="intro">
+<b>الفكرة الأساسية:</b> لا تتوزع المياه العذبة المتجددة بالتساوي؛ إذ تتركز الوفرة في الأقاليم المطيرة والغنية بالأنهار، بينما تقل في الأقاليم الجافة وشبه الجافة. ويزيد عدد السكان أو يقلل نصيب الفرد من هذه الموارد.
+<div class="kpis">
+<div class="kpi"><b>2.5%</b><span>تقريباً من مياه الأرض عذبة</span></div>
+<div class="kpi"><b>68.7%</b><span>من المياه العذبة مخزنة في الجليد والأنهار الجليدية</span></div>
+<div class="kpi"><b>30.1%</b><span>من المياه العذبة مياه جوفية</span></div>
+</div>
+<small>اضغط على إحدى الدوائر في الخريطة، ثم استعمل زر «التالي» لإظهار معدل الموارد وعوامل التوزيع بالتتابع.</small>
+</section>
+<div class="layout">
+<section class="mapbox"><div class="maphead">خريطة العالم: نماذج من مناطق الوفرة والاعتدال والندرة المائية</div><div id="map"></div>
+<div class="legend">
+<span><i class="dot" style="background:#16865b"></i>وفرة مرتفعة: أكثر من 5,000 م³/فرد/سنة</span>
+<span><i class="dot" style="background:#d49a26"></i>موارد متوسطة: 1,700–5,000</span>
+<span><i class="dot" style="background:#c74b4b"></i>ندرة/ضغط: أقل من 1,700</span>
+</div></section>
+<aside class="panel" aria-live="polite">
+<span class="tag">ابدأ من الخريطة</span><h2 id="region">اختر منطقة مائية</h2>
+<p id="summary">انقر على إحدى الدوائر الملونة لمعرفة خصائصها.</p>
+<div class="big" id="rate">—</div><div class="unit" id="unit">متر مكعب للفرد سنوياً</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="stage"><h3 id="stageTitle">مراحل العرض</h3><p id="stageText">1. تحديد المنطقة<br>2. عرض معدل الموارد المائية<br>3. تفسير العوامل الطبيعية والبشرية</p></div>
+<div class="controls"><button id="next" disabled>التالي ←</button><button id="prev" class="secondary" disabled>→ السابق</button><button id="reset" class="secondary">إعادة العرض</button></div>
+<small id="sourceNote">القيم أدناه أمثلة قطرية للمقارنة، وليست متوسطاً موحداً لكل الإقليم.</small>
+</aside>
+</div>
+<section class="method">
+<h2>كيف نفسر التفاوت؟</h2>
+<div class="method-grid">
+<div class="mini"><b>العوامل المناخية</b><br>غزارة التساقطات وانتظامها، وارتفاع الرطوبة، وانخفاض التبخر ترفع الموارد المتجددة؛ أما الجفاف وارتفاع الحرارة فيقللانها.</div>
+<div class="mini"><b>العوامل التضاريسية</b><br>الجبال تستقبل أمطاراً تضاريسية وتغذي الينابيع والأنهار، بينما تعيق السلاسل الجبلية وصول الكتل الرطبة إلى مناطق الظل المطري.</div>
+<div class="mini"><b>الشبكة المائية والتخزين</b><br>تسهم الأحواض النهرية الكبرى والبحيرات والثلوج والمياه الجوفية في دعم الموارد المائية، مع اختلاف إمكان الوصول إليها واستغلالها.</div>
+<div class="mini"><b>العوامل البشرية</b><br>ارتفاع عدد السكان يخفّض نصيب الفرد، كما يؤثر الاستهلاك الزراعي والصناعي والتلوث وسوء الإدارة في الأمن المائي. لذلك لا يساوي وفرة المورد دائماً وفرة الماء المتاح.</div>
+</div>
+</section>
+<section class="sources">
+<h2>المراجع والمنهجية</h2>
+<ul>
+<li><a href="https://www.usgs.gov/water-science-school/science/how-much-water-there-earth" target="_blank" rel="noopener">هيئة المسح الجيولوجي الأمريكية USGS</a>: توزيع مياه الأرض؛ نحو 96.5% مياه مالحة، ونحو 2.5% مياه عذبة، وتوزيع المياه العذبة بين الجليد والمياه الجوفية وغيرها.</li>
+<li><a href="https://ourworldindata.org/grapher/per-capita-renewable-freshwater-resources" target="_blank" rel="noopener">Our World in Data – FAO AQUASTAT / البنك الدولي</a>: الموارد المائية الداخلية المتجددة للفرد، بيانات 2022.</li>
+<li><a href="https://www.unwater.org/news/fao-2025-aquastat-water-data" target="_blank" rel="noopener">UN-Water / FAO، موجز AQUASTAT 2025</a>: تراجع الموارد المتجددة المتاحة للفرد بنحو 7% خلال العقد السابق، واستمرار انخفاضها في شمال أفريقيا وجنوب وغرب آسيا.</li>
+<li><a href="https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2018WR022931" target="_blank" rel="noopener">دراسة علمية في Water Resources Research</a>: عتبات مؤشر فالكنمارك لقياس الإجهاد المائي.</li>
+</ul>
+<p><b>ملاحظة منهجية مهمة:</b> التصنيف اللوني في هذه الخريطة تعليمي تقريبي لتسهيل المقارنة، وليس تصنيفاً رسمياً لكل مساحة الإقليم. الأرقام هي موارد مائية داخلية متجددة للفرد في دول مختارة (2022)، وتختلف عن الأمطار السنوية أو السحب الفعلي للمياه.</p>
+<p><b>عتبات الاستدلال:</b> أقل من 500 م³/فرد/سنة ندرة مطلقة؛ 500–1,000 ندرة؛ 1,000–1,700 إجهاد مائي؛ وأكثر من 1,700 يتجاوز عتبة الإجهاد وفق مؤشر فالكنمارك. أما حد 5,000 المستخدم لإبراز الوفرة في مفتاح الخريطة فهو حد توضيحي مقارن وليس معياراً دولياً مستقلاً.</p>
+</section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const regions=[
+{id:'canada',name:'كندا – أمريكا الشمالية',lat:56,lon:-106,value:73170,cls:'وفرة مرتفعة',color:'#16865b',
+summary:'نموذج لمنطقة غنية بالموارد المائية المتجددة، مع كثافة سكانية منخفضة نسبياً في مساحات واسعة.',
+steps:[
+['المعدل المائي','73,170 م³ للفرد سنوياً في كندا (2022)، وهو معدل مرتفع جداً.'],
+['العوامل الطبيعية','مناخ بارد ورطب في مساحات واسعة، أمطار وثلوج، ذوبان الثلوج، بحيرات وأنهار كبرى، ومخزون جوفي.'],
+['تفسير جغرافي','اتساع المساحة وقلة السكان نسبياً يرفعان نصيب الفرد؛ لكن الموارد غير متجانسة بين الأقاليم، فالشمال والشرق أوفر من بعض المناطق الداخلية.']]},
+{id:'amazon',name:'حوض الأمازون – أمريكا الجنوبية',lat:-4,lon:-62,value:26918,cls:'وفرة مرتفعة',color:'#16865b',
+summary:'من أكبر الأحواض النهرية في العالم، وتتميز المنطقة بغزارة الأمطار واستمرار الجريان النهري.',
+steps:[
+['المعدل المائي','26,918 م³ للفرد سنوياً في البرازيل (2022)، بوصفه مؤشراً قطرياً لا متوسطاً خاصاً بحوض الأمازون.'],
+['العوامل الطبيعية','مناخ استوائي حار ورطب، أمطار غزيرة على مدار السنة، غطاء غابي كثيف، وشبكة نهرية واسعة تتصدرها الأمازون وروافدها.'],
+['تفسير جغرافي','تساعد الرطوبة المدارية واتساع الحوض على وفرة الجريان؛ لكن التوزيع داخل البرازيل غير متكافئ، وتوجد مناطق أشد جفافاً في الشمال الشرقي.']]},
+{id:'congo',name:'حوض الكونغو – إفريقيا الوسطى',lat:0,lon:22,value:36785,cls:'وفرة مرتفعة',color:'#16865b',
+summary:'إقليم استوائي غني بالمياه السطحية بسبب الأمطار المنتظمة وكثافة شبكة الأنهار.',
+steps:[
+['المعدل المائي','36,785 م³ للفرد سنوياً في جمهورية الكونغو (2022)، وهو مثال قطري قريب من الحوض وليس متوسطاً لكل دوله.'],
+['العوامل الطبيعية','موقع استوائي، أمطار وفيرة، رطوبة مرتفعة، غابات استوائية، ونهر الكونغو وروافده.'],
+['تفسير جغرافي','تدعم الأمطار الغزيرة والجريان الدائم وفرة المياه؛ غير أن ضعف البنية الأساسية قد يحد من وصول السكان إلى مياه مأمونة.']]},
+{id:'china',name:'شرق آسيا – الصين',lat:34,lon:105,value:1992,cls:'موارد متوسطة / قريبة من عتبة الإجهاد',color:'#d49a26',
+summary:'موارد متوسطة على المستوى القطري، لكنها متفاوتة بشدة بين الجنوب الرطب والشمال الأكثر جفافاً.',
+steps:[
+['المعدل المائي','1,992 م³ للفرد سنوياً في الصين (2022)، قريب من عتبة الإجهاد المائي البالغة 1,700 م³.'],
+['العوامل الطبيعية','تفاوت موسمي ومكاني في الأمطار الموسمية؛ وفرة أكبر في الجنوب والشرق، وجفاف نسبي في الشمال الغربي والداخل.'],
+['تفسير جغرافي','الاختلاف بين الأقاليم، مع تمركز السكان والأنشطة الاقتصادية في مناطق عديدة، يخلق ضغطاً محلياً حتى عندما يبدو المعدل الوطني متوسطاً.']]},
+{id:'india',name:'جنوب آسيا – الهند',lat:21,lon:79,value:1014,cls:'إجهاد مائي',color:'#c74b4b',
+summary:'معدل منخفض نسبياً للفرد، مع تركز سكاني كبير وتذبذب موسمي للتساقطات.',
+steps:[
+['المعدل المائي','1,014 م³ للفرد سنوياً في الهند (2022)، ضمن نطاق الإجهاد المائي وفق عتبات فالكنمارك.'],
+['العوامل الطبيعية','اعتماد كبير على الأمطار الموسمية، تفاوت بين المناطق الرطبة والجافة، موجات جفاف، وارتفاع التبخر في مناطق حارة.'],
+['تفسير جغرافي','الكثافة السكانية الكبيرة والطلب الزراعي المرتفع يخفضان نصيب الفرد ويزيدان الضغط على الأنهار والمياه الجوفية.']]},
+{id:'pakistan',name:'باكستان – جنوب آسيا',lat:30,lon:69,value:225.69,cls:'ندرة مائية مطلقة',color:'#c74b4b',
+summary:'مثال على انخفاض شديد في الموارد المتجددة المتاحة للفرد، مع اعتماد كبير على حوض نهر السند.',
+steps:[
+['المعدل المائي','نحو 226 م³ للفرد سنوياً في باكستان (2022)، أي أقل من عتبة الندرة المطلقة 500 م³.'],
+['العوامل الطبيعية','مناخ جاف وشبه جاف في مساحات واسعة، أمطار محدودة وغير منتظمة، وارتفاع التبخر؛ وتعتمد الزراعة على مياه نهر السند والثلوج الذائبة من الجبال.'],
+['تفسير جغرافي','تتضافر محدودية المورد مع النمو السكاني والطلب الزراعي الكبير، فتشتد المنافسة على المياه.']]},
+{id:'egypt',name:'مصر – شمال إفريقيا',lat:27,lon:30,value:8.88,cls:'ندرة مائية مطلقة شديدة',color:'#c74b4b',
+summary:'من أشد الأمثلة انخفاضاً في الموارد المائية الداخلية المتجددة للفرد، مع اعتماد كبير على مياه النيل.',
+steps:[
+['المعدل المائي','نحو 8.9 م³ للفرد سنوياً من الموارد الداخلية المتجددة في مصر (2022)، ولا يشمل ذلك كامل ما يصلها من موارد نهر النيل العابرة للحدود.'],
+['العوامل الطبيعية','مناخ صحراوي شديد الجفاف، أمطار نادرة جداً، ارتفاع الحرارة والتبخر، وتركز السكان والزراعة في وادي النيل ودلتاه.'],
+['تفسير جغرافي','تفسر الندرة الطبيعية والزيادة السكانية والاعتماد على نهر عابر للحدود شدة الضغط المائي. يجب التمييز بين الموارد الداخلية ومجموع المياه المتاحة بعد التدفقات الخارجية.']]}
+];
+const map=L.map('map',{scrollWheelZoom:true}).setView([18,10],2);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+let active=null,step=0,markers={};
+function render(){
+ if(!active)return;
+ const s=active.steps[step];
+ document.getElementById('region').textContent=active.name;
+ document.getElementById('summary').textContent=active.summary;
+ document.getElementById('rate').textContent=step===0?active.value.toLocaleString('en-US'):'';
+ document.getElementById('unit').textContent=step===0?'متر مكعب للفرد سنوياً – بيانات 2022':'';
+ document.getElementById('stageTitle').textContent=s[0];
+ document.getElementById('stageText').textContent=s[1];
+ document.querySelector('.tag').textContent=active.cls;
+ document.getElementById('bar').style.width=((step+1)/active.steps.length*100)+'%';
+ document.getElementById('next').disabled=step===active.steps.length-1;
+ document.getElementById('prev').disabled=step===0;
+ document.getElementById('sourceNote').textContent='المؤشر: الموارد المائية الداخلية المتجددة للفرد – 2022. القيمة مثال للدولة المذكورة وليست متوسطاً إقليمياً.';
+}
+function choose(r){active=r;step=0;render();map.flyTo([r.lat,r.lon],Math.max(map.getZoom(),3),{duration:.7});}
+regions.forEach(r=>{
+ const m=L.circleMarker([r.lat,r.lon],{radius:12,color:'#fff',weight:2,fillColor:r.color,fillOpacity:.92}).addTo(map);
+ m.bindTooltip(r.name,{direction:'top'});m.on('click',()=>choose(r));markers[r.id]=m;
+});
+document.getElementById('next').onclick=()=>{if(active&&step<active.steps.length-1){step++;render();}};
+document.getElementById('prev').onclick=()=>{if(active&&step>0){step--;render();}};
+document.getElementById('reset').onclick=()=>{active=null;step=0;map.setView([18,10],2);document.getElementById('region').textContent='اختر منطقة مائية';document.getElementById('summary').textContent='انقر على إحدى الدوائر الملونة لمعرفة خصائصها.';document.getElementById('rate').textContent='—';document.getElementById('unit').textContent='متر مكعب للفرد سنوياً';document.getElementById('stageTitle').textContent='مراحل العرض';document.getElementById('stageText').innerHTML='1. تحديد المنطقة<br>2. عرض معدل الموارد المائية<br>3. تفسير العوامل الطبيعية والبشرية';document.getElementById('bar').style.width='0';document.getElementById('next').disabled=true;document.getElementById('prev').disabled=true;document.querySelector('.tag').textContent='ابدأ من الخريطة';};
+</script>
+</body></html>
